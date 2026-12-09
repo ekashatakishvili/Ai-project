@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>რობოტუნიების ციფრული ქალაქი — GAIA AI Hub</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <!-- Start / Student Login Modal -->
+  <div id="start-overlay" class="overlay active">
+    <div class="modal-card start-card">
+      <div class="badge">GAIA AI HUB • 3D BUILD & DEFEND</div>
+      <h1>🤖 რობოტუნიების ციფრული ქალაქი</h1>
+      <p class="subtitle">ააშენე 4 ციფრული კუნძული სწორი პასუხებით, გააძლიერე შენი რობოტუნია და დაიცავი ქალაქი ბოროტი ვირუს-ბოტებისგან!</p>
+      
+      <div class="form-row">
+        <input type="text" id="player-name" placeholder="მოსწავლის სახელი და გვარი..." maxlength="40" />
+        <select id="player-grade">
+          <option value="5-6">V–VI კლასი (საწყისი)</option>
+          <option value="7-9" selected>VII–IX კლასი (საშუალო)</option>
+          <option value="10-12">X–XII კლასი (პროფესიონალი)</option>
+        </select>
+      </div>
+
+      <div class="start-actions">
+        <button id="btn-start-game" class="btn primary-btn">🚀 თამაშის დაწყება / გაგრძელება</button>
+        <button id="btn-reset-save" class="btn ghost-btn" title="ახლიდან დაწყება">🔄 პროგრესის განულება</button>
+      </div>
+
+      <div class="controls-hint">
+        <span><b>W A S D</b> ან <b>ისრები</b> — მოძრაობა</span>
+        <span><b>Space</b> — ხტომა</span>
+        <span><b>E</b> — ტერმინალის გახსნა</span>
+        <span><b>მაუსის მარჯვენა ღილაკი</b> — კამერის ტრიალი</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top HUD -->
+  <header id="hud-top">
+    <div class="hud-group">
+      <div class="stat-pill xp-pill">⭐ ქულა: <span id="hud-score">0</span></div>
+      <div class="stat-pill crystal-pill">💎 კრისტალები: <span id="hud-crystals">0</span></div>
+      <div class="stat-pill island-pill">🏝️ კუნძული: <span id="hud-island">1 / 4</span></div>
+      <div class="stat-pill build-pill">🏗️ აშენებულია: <span id="hud-built">0 / 24</span></div>
+    </div>
+
+    <div class="hud-group">
+      <button id="btn-build-now" class="btn build-btn">🔨 აშენება (10 💎)</button>
+      <button id="btn-open-shop" class="btn shop-btn">⚡ რობოტის მაღაზია</button>
+      <button id="btn-open-teacher" class="btn teacher-btn">👩‍🏫 მასწავლებლის პანელი</button>
+      <button id="btn-toggle-sound" class="btn icon-btn" title="ხმა">🔊</button>
+    </div>
+  </header>
+
+  <!-- Alert Banner (Virus Attack / Build Success) -->
+  <div id="alert-banner" class="alert-banner hidden"></div>
+
+  <!-- Interaction Prompt -->
+  <div id="interact-prompt" class="interact-prompt hidden">
+    დააჭირე <b>[E]</b> ან დააკლიკე ტერმინალის გასახსნელად 💻
+  </div>
+
+  <!-- Mobile On-Screen Controls -->
+  <div id="mobile-controls">
+    <div class="dpad">
+      <button data-key="KeyW">▲</button>
+      <div class="dpad-mid">
+        <button data-key="KeyA">◀</button>
+        <button data-key="KeyS">▼</button>
+        <button data-key="KeyD">▶</button>
+      </div>
+    </div>
+    <div class="mobile-actions">
+      <button id="mob-interact" class="mob-btn action-e">💻 მისია (E)</button>
+      <button id="mob-jump" class="mob-btn action-jump">⬆️ ხტომა</button>
+    </div>
+  </div>
+
+  <!-- Question / Mission Modal -->
+  <div id="quiz-modal" class="overlay">
+    <div class="modal-card quiz-card">
+      <div class="quiz-header">
+        <span id="quiz-category" class="badge">კიბერუსაფრთხოება</span>
+        <span id="quiz-difficulty" class="diff-badge">დონე 1</span>
+        <button id="btn-close-quiz" class="close-x">✕</button>
+      </div>
+      <h2 id="quiz-question">კითხვის ტექსტი...</h2>
+      <div id="quiz-options" class="options-grid"></div>
+      <div id="quiz-feedback" class="feedback-box hidden"></div>
+      <div class="quiz-footer">
+        <span id="quiz-pool-info">დარჩენილი ახალი კითხვები: 0</span>
+        <button id="btn-next-question" class="btn primary-btn hidden">შემდეგი კითხვა ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upgrade Shop Modal -->
+  <div id="shop-modal" class="overlay">
+    <div class="modal-card shop-card">
+      <div class="quiz-header">
+        <span class="badge">რობოტუნიას სახელოსნო</span>
+        <button id="btn-close-shop" class="close-x">✕</button>
+      </div>
+      <h2>⚡ გააძლიერე შენი რობოტი და ქალაქი</h2>
+      <p class="subtitle">დახარჯე მოპოვებული 💎 კრისტალები უკეთესი დაცვისა და სისწრაფისთვის.</p>
+      <div id="shop-items" class="shop-grid"></div>
+    </div>
+  </div>
+
+  <!-- Teacher / Question Bank Admin Modal -->
+  <div id="teacher-modal" class="overlay">
+    <div class="modal-card teacher-card">
+      <div class="quiz-header">
+        <span class="badge">მასწავლებლის სამართავი პანელი</span>
+        <button id="btn-close-teacher" class="close-x">✕</button>
+      </div>
+
+      <div id="teacher-login-view">
+        <h3>შეიყვანეთ პაროლი (ნაგულისხმევი: <code>admin2026</code>)</h3>
+        <div class="form-row">
+          <input type="password" id="teacher-pass" placeholder="პაროლი..." />
+          <button id="btn-teacher-login" class="btn primary-btn">შესვლა</button>
+        </div>
+      </div>
+
+      <div id="teacher-dashboard-view" class="hidden">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tab-students">📊 მოსწავლეთა შედეგები</button>
+          <button class="tab-btn" data-tab="tab-questions">📚 კითხვების ბაზა (<span id="total-q-count">0</span>)</button>
+          <button class="tab-btn" data-tab="tab-firebase">☁️ Firebase სინქრონიზაცია</button>
+        </div>
+
+        <div id="tab-students" class="tab-content active">
+          <div class="toolbar">
+            <button id="btn-export-csv" class="btn shop-btn">📥 შედეგების ექსპორტი (CSV/Excel)</button>
+          </div>
+          <div class="table-wrap">
+            <table id="students-table">
+              <thead>
+                <tr>
+                  <th>მოსწავლე</th>
+                  <th>კლასი</th>
+                  <th>ქულა</th>
+                  <th>სწორი / სულ</th>
+                  <th>აშენებული ბლოკები</th>
+                  <th>დრო</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tab-questions" class="tab-content hidden">
+          <div class="add-q-form">
+            <h4>➕ ახალი კითხვის დამატება ბაზაში</h4>
+            <div class="form-grid-2">
+              <input type="text" id="new-q-cat" placeholder="კატეგორია (მაგ: AI პრაქტიკუმი)" />
+              <select id="new-q-island">
+                <option value="1">კუნძული 1 (საწყისი)</option>
+                <option value="2">კუნძული 2 (პრომპტები)</option>
+                <option value="3">კუნძული 3 (Deepfake & მედია)</option>
+                <option value="4">კუნძული 4 (AI ციტადელი)</option>
+              </select>
+            </div>
+            <input type="text" id="new-q-text" placeholder="კითხვის ტექსტი..." />
+            <div class="form-grid-2">
+              <input type="text" id="new-q-opt0" placeholder="ვარიანტი A" />
+              <input type="text" id="new-q-opt1" placeholder="ვარიანტი B" />
+              <input type="text" id="new-q-opt2" placeholder="ვარიანტი C" />
+              <input type="text" id="new-q-opt3" placeholder="ვარიანტი D" />
+            </div>
+            <div class="form-grid-2">
+              <select id="new-q-correct">
+                <option value="0">სწორია: ვარიანტი A</option>
+                <option value="1">სწორია: ვარიანტი B</option>
+                <option value="2">სწორია: ვარიანტი C</option>
+                <option value="3">სწორია: ვარიანტი D</option>
+              </select>
+              <input type="text" id="new-q-exp" placeholder="მოკლე ახსნა (რატომ არის სწორი)..." />
+            </div>
+            <button id="btn-add-question" class="btn primary-btn">💾 კითხვის შენახვა</button>
+          </div>
+
+          <hr />
+          <div class="bulk-upload">
+            <h4>📂 ასობით კითხვის ერთიანი ატვირთვა (JSON ან CSV)</h4>
+            <p class="small-note">ფორმატი CSV-სთვის: <code>კატეგორია;კუნძული(1-4);კითხვა;ვარიანტიA;ვარიანტიB;ვარიანტიC;ვარიანტიD;სწორიინდექსი(0-3);ახსნა</code></p>
+            <input type="file" id="bulk-file-input" accept=".json,.csv" />
+            <button id="btn-download-sample-csv" class="btn ghost-btn">📄 ნიმუშის ჩამოტვირთვა (CSV)</button>
+          </div>
+        </div>
+
+        <div id="tab-firebase" class="tab-content hidden">
+          <p class="small-note">ჩასვი შენი Firebase Realtime Database URL (მაგ: <code>https://your-project-default-rtdb.firebaseio.com</code>), რომ მოსწავლეთა შედეგები და კითხვები ონლაინ შეინახოს.</p>
+          <input type="text" id="firebase-url-input" placeholder="https://...-default-rtdb.firebaseio.com" />
+          <button id="btn-save-firebase" class="btn primary-btn">🔗 დაკავშირება</button>
+          <p id="firebase-status" class="small-note"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D Canvas Container -->
+  <div id="game-container"></div>
+
+  <!-- Scripts -->
+  <script src="questions.js"></script>
+  <script src="firebase-sync.js"></script>
+  <script src="game-engine.js"></script>
+</body>
+</html>
